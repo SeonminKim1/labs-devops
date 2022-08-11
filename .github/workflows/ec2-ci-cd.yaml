@@ -66,10 +66,10 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Checkout
-        uses: actions/checkout@v2
-      - name: Pull
-        run: docker-compose pull
-      - name: wait
-        run: docker-compose up -d
+        - name: Checkout
+          uses: actions/checkout@master
+        - name: Pull
+          run: docker-compose pull
+        - name: wait
+          run: docker-compose up
         # script: "docker-compose pull && docker-compose up -d"
