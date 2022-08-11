@@ -71,5 +71,5 @@ jobs:
       - name: Pull
         run: docker-compose pull
       - name: run
-        run: docker-compose up -d 
+        run: docker-compose up
       # script: "docker-compose pull && docker-compose up -d"
