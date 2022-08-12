@@ -45,16 +45,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@master
-      - name: copy file via ssh password
+      - name: copy file via ssh password - .yaml, .sh
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.HOST }}
           username: ubuntu
           key: ${{ secrets.PRIVATE_KEY }}
           port: 22
-          source:
-            - "docker-compose.yaml"
-            - "config/deploy.sh"
+          source: "docker-compose.yaml"
+          target: "/home/ubuntu/"
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ubuntu
+          key: ${{ secrets.PRIVATE_KEY }}
+          port: 22
+          source: "config/deploy.sh"
           target: "/home/ubuntu/"
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@master
