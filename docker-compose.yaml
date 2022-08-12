@@ -1,7 +1,7 @@
 version: "3.9"
 services:
   flask:
-    image: yubi5050/docker-memo:${{github.sha}}
+    image: yubi5050/docker-memo:latest
     ports:
       - "80:5000"
   mongo:
