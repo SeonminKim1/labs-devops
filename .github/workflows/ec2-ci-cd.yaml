@@ -52,7 +52,9 @@ jobs:
           username: ubuntu
           key: ${{ secrets.PRIVATE_KEY }}
           port: 22
-          source: ["docker-compose.yaml", config/deploy.sh]
+          source:
+            - "docker-compose.yaml"
+            - "config/deploy.sh"
           target: "/home/ubuntu/"
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@master
