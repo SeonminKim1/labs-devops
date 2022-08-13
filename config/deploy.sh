@@ -26,5 +26,5 @@ fi
 
 echo "start docker-compose up: ubuntu"
 # sudo docker-compose -f /home/ubuntu/docker-compose.yaml up --build -d # 하이라이트 명령어
-sudo docker-compose down && docker-dompose pull && docker-compose -f /home/ubuntu/docker-compose.yaml up --build -d 
+sudo docker-compose down && docker-compose pull && docker-compose -f /home/ubuntu/docker-compose.yaml up --build -d 
 # "docker-compose down && docker image rm -f yubi5050/docker-memo:latest && docker-compose pull && docker-compose up"
