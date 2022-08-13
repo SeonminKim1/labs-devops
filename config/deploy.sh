@@ -24,5 +24,5 @@ then
   sudo chmod +x /usr/local/bin/docker-compose
 fi
 
-echo "start docker-compose up: ubuntu"
-sudo docker-compose -f /home/ubuntu/docker-compose.yaml up --build -d # 하이라이트 명령어
+# echo "start docker-compose up: ubuntu"
+# sudo docker-compose -f /home/ubuntu/docker-compose.yaml up --build -d # 하이라이트 명령어

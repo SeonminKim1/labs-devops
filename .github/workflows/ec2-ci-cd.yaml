@@ -71,4 +71,4 @@ jobs:
           key: ${{ secrets.PRIVATE_KEY }}
           port: 22
           script : "sh /home/ubuntu/config/deploy.sh"
-          run: "docker-compose down && docker image rm -f yubi5050/docker-memo:latest && docker-compose pull && docker-compose up --build -d"
+          run: "docker-compose down && docker image rm -f yubi5050/docker-memo:latest && docker-compose pull && docker-compose up"
