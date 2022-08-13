@@ -63,7 +63,7 @@ jobs:
           port: 22
           source: "config/deploy.sh"
           target: "/home/ubuntu/"
-      - name: executing remote ssh commands using password
+      - name: docker, docker-compose install
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.HOST }}
@@ -71,5 +71,13 @@ jobs:
           key: ${{ secrets.PRIVATE_KEY }}
           port: 22
           script : "sh /home/ubuntu/config/deploy.sh"
-          # run: "docker-compose pull && docker-compose up"
-          # "docker-compose down && docker image rm -f yubi5050/docker-memo:latest && docker-compose pull && docker-compose up"
+      - name: executing remote ssh commands using password
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ubuntu
+          key: ${{ secrets.PRIVATE_KEY }}
+          port: 22
+          run: "docker-compose down && \
+                docker-compose pull && docker-compose up"
+                # docker image rm -f yubi5050/docker-memo:latest && \
