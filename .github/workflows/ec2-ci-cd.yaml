@@ -78,6 +78,5 @@ jobs:
           username: ubuntu
           key: ${{ secrets.PRIVATE_KEY }}
           port: 22
-          run: "docker-compose down && \
-                docker-compose pull && docker-compose up"
+          script: "docker-compose down && docker-compose pull && docker-compose up"
                 # docker image rm -f yubi5050/docker-memo:latest && \
