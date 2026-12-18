@@ -1,0 +1,8 @@
+# genre를 생략 → 기본값 etc가 채워진다
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-2
+spec:
+  title: hello
+  pages: 100

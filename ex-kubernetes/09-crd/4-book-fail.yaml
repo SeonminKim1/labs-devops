@@ -1,0 +1,12 @@
+# 실패 예제: 중첩된 값도 검증되어 거부된다
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-4-fail
+spec:
+  title: hello
+  author:
+    email: kim@example.com  # name 누락
+  tags: [k8s, k8s]          # 중복
+  prices:
+    krw: free               # integer가 아님

@@ -1,0 +1,9 @@
+# 실패 예제: 검증 규칙 3개를 어겨 거부된다
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-2-fail
+spec:
+  # title 누락 (required)
+  pages: 0       # minimum: 1 위반
+  genre: comics  # enum에 없는 값

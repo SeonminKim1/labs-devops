@@ -1,0 +1,8 @@
+# status는 적지 않는다 (operator가 채우는 자리)
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-3
+spec:
+  title: hello
+  genre: tech

@@ -1,0 +1,40 @@
+# 2-crd.yaml에 status와 kubectl get 출력 컬럼을 추가한다
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: books.labs.example.com
+spec:
+  group: labs.example.com
+  scope: Namespaced
+  names:
+    plural: books
+    singular: book
+    kind: Book
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [title]  # 필수 필드
+              properties:
+                title: {type: string, minLength: 1}
+                pages: {type: integer, minimum: 1}
+                genre:
+                  type: string
+                  enum: [novel, tech, etc]  # 이 중 하나만 허용
+                  default: etc              # 생략하면 채워지는 값
+            status:
+              type: object
+              properties:
+                phase: {type: string}
+      subresources:
+        status: {}  # status를 spec과 별도 경로(/status)로만 수정하게 분리
+      additionalPrinterColumns:  # kubectl get book에 보일 컬럼
+        - {name: Title, type: string, jsonPath: .spec.title}
+        - {name: Phase, type: string, jsonPath: .status.phase}

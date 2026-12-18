@@ -1,0 +1,8 @@
+# 등록한 타입으로 만드는 실제 리소스
+apiVersion: labs.example.com/v1  # CRD의 group/version
+kind: Book
+metadata:
+  name: book-1
+spec:
+  title: hello
+  pages: 100
