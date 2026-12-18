@@ -17,6 +17,7 @@ sudo apt-get install -y kubelet=1.35.0-1.1 kubeadm=1.35.0-1.1 kubectl=1.35.0-1.1
 # 버전을 잘못 설치했을 때: 위 명령에 --allow-downgrades --allow-change-held-packages 추가
 
 ##### 마스터 노드
+# 다른 이름으로도 API 서버에 접속하려면 --apiserver-cert-extra-sans=<이름> 추가
 # [원본] --service-cidrs   → 올바른 이름은 --service-cidr
 sudo kubeadm init \
   --apiserver-advertise-address=<마스터 IP> \

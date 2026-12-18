@@ -19,3 +19,11 @@ kubectl get deploy dev-my-app prod-my-app
 kubectl delete -k 08-kustomize/overlays/dev
 kubectl delete -k 08-kustomize/overlays/prod
 ```
+
+리소스가 많아지면 폴더마다 `kustomization.yaml`을 두고, 상위에서는 폴더 이름만 적는다.
+
+```yaml
+resources:
+  - db        # db/kustomization.yaml을 읽는다
+  - nginx
+```

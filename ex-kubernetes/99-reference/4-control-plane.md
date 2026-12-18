@@ -29,6 +29,8 @@ ps -ef | grep kube-apiserver | grep enable-admission-plugins
 
 kubectl get mutatingwebhookconfigurations      # 요청을 바꾸는 webhook
 kubectl get validatingwebhookconfigurations    # 요청을 검사해 거부하는 webhook
+kubectl get validatingwebhookconfigurations <이름> -o yaml    # 어떤 요청을 검사하는지
+kubectl delete validatingwebhookconfiguration <이름>
 ```
 
 ## 노드 점검

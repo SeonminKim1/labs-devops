@@ -25,4 +25,11 @@ kubectl create configmap <이름> --from-env-file=<파일>   # 파일의 KEY=VAL
 kubectl create configmap <이름> --from-file=<파일>       # 파일 전체가 key 하나
 ```
 
+사설 이미지 저장소의 로그인 정보도 Secret으로 만들고, Pod의 `spec.imagePullSecrets`에 이름을 적는다.
+
+```bash
+kubectl create secret docker-registry <이름> --docker-server=<주소> \
+  --docker-username=<계정> --docker-password=<비밀번호>
+```
+
 끝에 `--dry-run=client -o yaml`을 붙이면 만들지 않고 YAML만 출력한다.

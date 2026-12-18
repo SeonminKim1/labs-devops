@@ -5,6 +5,7 @@ metadata:
   name: db-migration-job
 spec:
   backoffLimit: 4  # 실패 시 최대 재시도 횟수
+  # ttlSecondsAfterFinished: 60  # 끝난 뒤 60초가 지나면 Job을 자동 삭제
   template:
     metadata:
       name: db-migration

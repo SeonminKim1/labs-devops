@@ -31,6 +31,8 @@ kubectl get pod with-toleration without-toleration   # Running / Pending
 kubectl taint node $NODE spray=mortein:NoSchedule-   # 끝의 -가 제거. 이제 둘 다 Running
 ```
 
+key와 effect가 같고 값만 바꿀 때는 `kubectl taint node <노드> <key>=<새 값>:<effect> --overwrite`를 쓴다.
+
 운영 중인 노드의 taint를 교체할 때는 그 사이 새 Pod가 배치되지 않게 `kubectl cordon <노드>` → 교체 → `kubectl uncordon <노드>` 순서로 한다.
 
 ## PriorityClass
