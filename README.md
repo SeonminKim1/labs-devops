@@ -7,7 +7,7 @@ DevOps & Infra 학습 및 실습 코드 모음
 ### 예제 (`ex-*`)
 - `ex-gitaction/` — GitHub Actions를 활용한 CI/CD 실습
 - `ex-k8s-client-python/` — 공식 Kubernetes Python client를 이용한 클러스터 제어 실습 (네임스페이스/Pod/Deployment/Service/ConfigMap/Secret/RBAC/PVC/CRD/Watch API 등)
-- `ex-kubernetes/` — YAML과 kubectl로 Kubernetes 기본 명령과 리소스 실습 (Pod/스케줄링/볼륨/Deployment/Job/HPA/ConfigMap/RBAC/Service/Ingress/NetworkPolicy/Kustomize 등)
+- `ex-kubernetes/` — YAML과 kubectl로 Kubernetes 기본 명령과 리소스 실습 (Pod/스케줄링/볼륨/Deployment/Job/HPA/ConfigMap/RBAC/Service/Ingress/NetworkPolicy/Kustomize/CRD 등)
 - `ex-minio/` — On-premise Object Storage인 MinIO의 버킷 생성, 오브젝트 업로드/다운로드 실습
 
 ### 미니 프로그램 (`program-*`)

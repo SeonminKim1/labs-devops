@@ -16,6 +16,7 @@ YAML과 `kubectl`로 Kubernetes 기본 리소스를 실행해 보는 예제 모�
 | [`06-policy`](06-policy/) | ResourceQuota, LimitRange, RBAC, ServiceAccount |
 | [`07-network`](07-network/) | Service, Ingress, NetworkPolicy |
 | [`08-kustomize`](08-kustomize/) | base/overlay, patch, transformer |
+| [`09-crd`](09-crd/) | CRD: 스키마 검증, status, CEL, 여러 버전 |
 | [`99-reference`](99-reference/) | 참고용 코드: kubeadm, etcd, Helm, Gateway API 등. **로컬에서 실행되지 않을 수 있다** |
 
 ## 시작하기
@@ -54,5 +55,6 @@ kubectl delete namespace ex-k8s team-a dev-ns --ignore-not-found
 kubectl delete priorityclass high-priority --ignore-not-found
 kubectl delete storageclass local-storage-demo --ignore-not-found
 kubectl delete pv manual-pv --ignore-not-found
+kubectl delete crd books.labs.example.com --ignore-not-found    # 모든 네임스페이스의 Book도 함께 삭제된다
 kubectl get pv    # local-storage-demo로 만든 PV가 Released로 남아 있으면 이름으로 지운다
 ```

@@ -6,7 +6,6 @@ CRD(Custom Resource Definition, 사용자 정의 리소스 타입)로 `Book`이�
 - 커스텀 리소스: 그 타입으로 만든 실제 리소스 (인스턴스) → `*-book.yaml`
 
 모든 예제가 같은 CRD(`books.labs.example.com`)를 수정하므로 1번부터 순서대로 실행한다.
-key 설명은 [`ex-kopf/manifests/README.md`](../../ex-kopf/manifests/README.md) 참고.
 
 ## 1. 타입 등록하고 리소스 만들기
 
