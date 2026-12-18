@@ -1,4 +1,4 @@
-# 03-storage
+# 03-storage: 데이터 저장
 
 | 방식 | 데이터가 유지되는 범위 |
 |---|---|
@@ -8,31 +8,37 @@
 
 ## emptyDir, hostPath
 
-```bash
-kubectl -n ex-k8s apply -f 03-storage/1-emptydir.yaml
-kubectl -n ex-k8s logs log-share-pod -c sidecar-processor    # 다른 컨테이너가 쓴 로그가 보임
+파일: [`1-emptydir.yaml`](1-emptydir.yaml), [`2-hostpath.yaml`](2-hostpath.yaml)
 
-kubectl -n ex-k8s apply -f 03-storage/2-hostpath.yaml
-docker exec <k3d 노드 이름> cat /data/node-log/hello.txt      # hello from pod (예: k3d-k8s-lab-server-0)
+```bash
+kubectl apply -f 03-storage/1-emptydir.yaml
+kubectl logs log-share-pod -c sidecar-processor   # 다른 컨테이너가 쓴 로그가 보임
+
+kubectl apply -f 03-storage/2-hostpath.yaml
+docker exec <k3d 노드 이름> cat /data/node-log/hello.txt   # hello from pod (예: k3d-k8s-lab-server-0)
 ```
 
 ## 정적 볼륨 (PV를 직접 만듦)
 
-```bash
-kubectl -n ex-k8s apply -f 03-storage/3-pv-pvc.yaml
-kubectl -n ex-k8s get pvc my-pvc               # Bound, VOLUME=manual-pv
+파일: [`3-pv-pvc.yaml`](3-pv-pvc.yaml), [`3-pvc-default-class.yaml`](3-pvc-default-class.yaml)
 
-kubectl -n ex-k8s apply -f 03-storage/3-pvc-default-class.yaml
-kubectl -n ex-k8s get pvc pvc-default-class    # 적지 않은 STORAGECLASS가 local-path로 채워짐
+```bash
+kubectl apply -f 03-storage/3-pv-pvc.yaml
+kubectl get pvc my-pvc   # Bound, VOLUME=manual-pv
+
+kubectl apply -f 03-storage/3-pvc-default-class.yaml
+kubectl get pvc pvc-default-class   # 적지 않은 STORAGECLASS가 local-path로 채워짐
 ```
 
 `pvc-default-class`는 쓰는 Pod가 없어 Pending이 정상이다.
 
 ## 동적 볼륨 (PV가 자동으로 생김)
 
+파일: [`4-storageclass.yaml`](4-storageclass.yaml)
+
 ```bash
-kubectl -n ex-k8s apply -f 03-storage/4-storageclass.yaml
-kubectl -n ex-k8s get pvc sc-pvc               # Bound, VOLUME=pvc-... (자동 생성)
+kubectl apply -f 03-storage/4-storageclass.yaml
+kubectl get pvc sc-pvc   # Bound, VOLUME=pvc-... (자동 생성)
 ```
 
 ## 정리할 때

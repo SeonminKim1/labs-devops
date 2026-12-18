@@ -1,14 +1,18 @@
-# 01-pod
+# 01-pod: Pod 구성, 상태 검사, 보안 설정
 
 ## init, sidecar 컨테이너
 
+파일: [`1-multi-container.yaml`](1-multi-container.yaml)
+
 ```bash
-kubectl -n ex-k8s apply -f 01-pod/1-multi-container.yaml
-kubectl -n ex-k8s exec multi-container-pod -c main-app -- curl -s localhost/config.txt   # init이 만든 파일
-kubectl -n ex-k8s logs multi-container-pod -c sidecar-logger                             # 같은 파일을 사이드카도 읽음
+kubectl apply -f 01-pod/1-multi-container.yaml
+kubectl exec multi-container-pod -c main-app -- curl -s localhost/config.txt   # init이 만든 파일
+kubectl logs multi-container-pod -c sidecar-logger                             # 같은 파일을 사이드카도 읽음
 ```
 
 ## probe
+
+파일: [`2-probe.yaml`](2-probe.yaml), [`2-probe-fail.yaml`](2-probe-fail.yaml)
 
 | 종류 | 질문 | 실패하면 |
 |---|---|---|
@@ -17,20 +21,22 @@ kubectl -n ex-k8s logs multi-container-pod -c sidecar-logger                    
 | readiness | 요청을 받을 수 있나? | Service 트래픽에서 제외 |
 
 ```bash
-kubectl -n ex-k8s apply -f 01-pod/2-probe.yaml
-kubectl -n ex-k8s get pod probe-all-cases-demo       # 잠시 후 3/3 Running
+kubectl apply -f 01-pod/2-probe.yaml
+kubectl get pod probe-all-cases-demo   # 잠시 후 3/3 Running
 
-kubectl -n ex-k8s apply -f 01-pod/2-probe-fail.yaml
-kubectl -n ex-k8s get pod probe-fail -w              # RESTARTS가 늘다가 CrashLoopBackOff (Ctrl+C로 종료)
-kubectl -n ex-k8s describe pod probe-fail            # Liveness probe failed: ... statuscode: 404
+kubectl apply -f 01-pod/2-probe-fail.yaml
+kubectl get pod probe-fail -w     # RESTARTS가 늘다가 CrashLoopBackOff (Ctrl+C로 종료)
+kubectl describe pod probe-fail   # Liveness probe failed: ... statuscode: 404
 ```
 
 ## securityContext
 
-```bash
-kubectl -n ex-k8s apply -f 01-pod/3-security-context.yaml
-kubectl -n ex-k8s exec security-context-demo -- id   # uid=1000 gid=3000 groups=2000,3000
+파일: [`3-security-context.yaml`](3-security-context.yaml), [`3-security-context-fail.yaml`](3-security-context-fail.yaml)
 
-kubectl -n ex-k8s apply -f 01-pod/3-security-context-fail.yaml
-kubectl -n ex-k8s get pod security-context-fail      # CreateContainerConfigError (root 이미지라 거부)
+```bash
+kubectl apply -f 01-pod/3-security-context.yaml
+kubectl exec security-context-demo -- id   # uid=1000 gid=3000 groups=2000,3000
+
+kubectl apply -f 01-pod/3-security-context-fail.yaml
+kubectl get pod security-context-fail   # CreateContainerConfigError (root 이미지라 거부)
 ```

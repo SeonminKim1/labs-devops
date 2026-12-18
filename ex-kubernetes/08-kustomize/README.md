@@ -1,4 +1,4 @@
-# 08-kustomize
+# 08-kustomize: 환경별 YAML 관리
 
 공통 YAML(`base`)은 그대로 두고 환경마다 다른 부분만 `overlays`에 적는다.
 
@@ -9,12 +9,12 @@ overlays/prod/        replicas 5, memcached 제거, org label 제거, 이름 앞
 ```
 
 ```bash
-kubectl kustomize 08-kustomize/overlays/prod    # 적용하지 않고 결과만 출력
-kubectl diff -k 08-kustomize/overlays/prod      # 클러스터의 현재 상태와 비교
+kubectl kustomize 08-kustomize/overlays/prod   # 적용하지 않고 결과만 출력
+kubectl diff -k 08-kustomize/overlays/prod     # 클러스터의 현재 상태와 비교
 
 kubectl apply -k 08-kustomize/overlays/dev
 kubectl apply -k 08-kustomize/overlays/prod
-kubectl -n ex-k8s get deploy dev-my-app prod-my-app
+kubectl get deploy dev-my-app prod-my-app
 
 kubectl delete -k 08-kustomize/overlays/dev
 kubectl delete -k 08-kustomize/overlays/prod

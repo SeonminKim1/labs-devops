@@ -1,4 +1,4 @@
-# 04-workload
+# 04-workload: Pod를 만들고 관리하는 리소스
 
 | 리소스 | 언제 쓰나 |
 |---|---|
@@ -10,24 +10,26 @@
 
 ## Deployment: 업데이트와 롤백
 
+파일: [`1-deployment.yaml`](1-deployment.yaml)
+
 ```bash
-kubectl -n ex-k8s apply -f 04-workload/1-deployment.yaml
-kubectl -n ex-k8s rollout status deploy/myapp-deployment
+kubectl apply -f 04-workload/1-deployment.yaml
+kubectl rollout status deploy/myapp-deployment
 
 # 정상 업데이트
-kubectl -n ex-k8s set image deploy/myapp-deployment nginx=nginx:1.26
-kubectl -n ex-k8s rollout status deploy/myapp-deployment
-kubectl -n ex-k8s rollout history deploy/myapp-deployment                  # revision 1, 2
-kubectl -n ex-k8s get rs -l app=myapp                                      # 버전마다 ReplicaSet이 하나씩
+kubectl set image deploy/myapp-deployment nginx=nginx:1.26
+kubectl rollout status deploy/myapp-deployment
+kubectl rollout history deploy/myapp-deployment   # revision 1, 2
+kubectl get rs -l app=myapp                       # 버전마다 ReplicaSet이 하나씩
 
 # 일부러 없는 이미지로 바꾸기
-kubectl -n ex-k8s set image deploy/myapp-deployment nginx=nginx:no-such-tag
-kubectl -n ex-k8s rollout status deploy/myapp-deployment --timeout=20s     # 끝나지 않고 timeout
-kubectl -n ex-k8s get pod -l app=myapp                                     # 새 Pod만 실패, 기존 3개는 계속 Running
+kubectl set image deploy/myapp-deployment nginx=nginx:no-such-tag
+kubectl rollout status deploy/myapp-deployment --timeout=20s   # 끝나지 않고 timeout
+kubectl get pod -l app=myapp                                   # 새 Pod만 실패, 기존 3개는 계속 Running
 
 # 롤백
-kubectl -n ex-k8s rollout undo deploy/myapp-deployment                     # 직전 버전(1.26)으로
-kubectl -n ex-k8s rollout status deploy/myapp-deployment
+kubectl rollout undo deploy/myapp-deployment   # 직전 버전(1.26)으로
+kubectl rollout status deploy/myapp-deployment
 ```
 
 롤백할 때 `previously managed with 'kubectl apply'` 경고가 나온다. 파일은 그대로라서 다음 `apply` 때 파일의 버전으로 바뀐다는 뜻이다.
@@ -37,59 +39,70 @@ kubectl -n ex-k8s rollout status deploy/myapp-deployment
 
 ## DaemonSet
 
+파일: [`2-daemonset.yaml`](2-daemonset.yaml)
+
 ```bash
-kubectl -n ex-k8s apply -f 04-workload/2-daemonset.yaml
-kubectl -n ex-k8s get ds log-agent           # DESIRED = 노드 수
-kubectl -n ex-k8s logs ds/log-agent
+kubectl apply -f 04-workload/2-daemonset.yaml
+kubectl get ds log-agent   # DESIRED = 노드 수
+kubectl logs ds/log-agent
 ```
 
 ## StatefulSet
 
-```bash
-kubectl -n ex-k8s apply -f 04-workload/3-statefulset.yaml
-kubectl -n ex-k8s rollout status sts/db
-kubectl -n ex-k8s get pod,pvc -l app=db                                  # db-0, db-1 순서대로 생성. PVC도 하나씩
-kubectl -n ex-k8s exec db-1 -- wget -qO- http://db-0.db:8080             # 이름으로 특정 Pod에 접속
+파일: [`3-statefulset.yaml`](3-statefulset.yaml)
 
-kubectl -n ex-k8s delete pod db-0                                        # 같은 이름으로 다시 생긴다
-kubectl -n ex-k8s wait --for=condition=Ready pod/db-0
-kubectl -n ex-k8s exec db-1 -- wget -qO- http://db-0.db:8080             # 처음 시각 그대로 = 데이터 유지
+```bash
+kubectl apply -f 04-workload/3-statefulset.yaml
+kubectl rollout status sts/db
+kubectl get pod,pvc -l app=db                        # db-0, db-1 순서대로 생성. PVC도 하나씩
+kubectl exec db-1 -- wget -qO- http://db-0.db:8080   # 이름으로 특정 Pod에 접속
+
+kubectl delete pod db-0                              # 같은 이름으로 다시 생긴다
+kubectl wait --for=condition=Ready pod/db-0
+kubectl exec db-1 -- wget -qO- http://db-0.db:8080   # 처음 시각 그대로 = 데이터 유지
 ```
 
 다시 생긴 직후에는 DNS에 이전 IP가 남아 timeout이 날 수 있다. 잠시 뒤 다시 실행한다.
 
-StatefulSet을 지워도 PVC는 남는다: `kubectl -n ex-k8s delete pvc -l app=db`
+StatefulSet을 지워도 PVC는 남는다: `kubectl delete pvc -l app=db`
 
 ## Job
 
-```bash
-kubectl -n ex-k8s apply -f 04-workload/4-job.yaml
-kubectl -n ex-k8s logs -f job/db-migration-job
-kubectl -n ex-k8s get job db-migration-job          # Complete
+파일: [`4-job.yaml`](4-job.yaml), [`4-job-fail.yaml`](4-job-fail.yaml)
 
-kubectl -n ex-k8s apply -f 04-workload/4-job-fail.yaml
-kubectl -n ex-k8s get pod -l job-name=job-fail      # 최초 1번 + 재시도 1번 = Error Pod 2개
-kubectl -n ex-k8s get job job-fail                  # 1분쯤 뒤 Failed
+```bash
+kubectl apply -f 04-workload/4-job.yaml
+kubectl logs -f job/db-migration-job
+kubectl get job db-migration-job   # Complete
+
+kubectl apply -f 04-workload/4-job-fail.yaml
+kubectl get pod -l job-name=job-fail   # 최초 1번 + 재시도 1번 = Error Pod 2개
+kubectl get job job-fail               # 1분쯤 뒤 Failed
 ```
 
 ## CronJob
 
+파일: [`5-cronjob.yaml`](5-cronjob.yaml)
+
 새벽 2시까지 기다리지 않고 바로 한 번 실행해 본다.
 
 ```bash
-kubectl -n ex-k8s apply -f 04-workload/5-cronjob.yaml
-kubectl -n ex-k8s create job --from=cronjob/daily-db-backup manual-backup
-kubectl -n ex-k8s logs -f job/manual-backup
+kubectl apply -f 04-workload/5-cronjob.yaml
+kubectl create job --from=cronjob/daily-db-backup manual-backup
+kubectl logs -f job/manual-backup
 ```
 
 ## HPA
 
+파일: [`6-hpa.yaml`](6-hpa.yaml)
+
 ```bash
-kubectl -n ex-k8s apply -f 04-workload/6-hpa.yaml
-kubectl -n ex-k8s get hpa -w    # 터미널 1: 처음에는 <unknown>, 잠시 후 cpu: 0%/80%
+kubectl apply -f 04-workload/6-hpa.yaml
+kubectl get hpa -w   # 터미널 1: 처음에는 <unknown>, 잠시 후 cpu: 0%/80%
 
 # 터미널 2: Pod 하나에 2분간 CPU 부하 → REPLICAS가 2에서 3으로
-kubectl -n ex-k8s exec deploy/nginx-deployment -- sh -c 'timeout 120 yes > /dev/null'
+# 2분 뒤 나오는 exit code 124는 시간이 다 됐다는 뜻으로 정상이다
+kubectl exec deploy/nginx-deployment -- sh -c 'timeout 120 yes > /dev/null'
 ```
 
 부하가 끝나도 바로 줄지 않고 기본 5분쯤 지켜본 뒤 2개로 돌아간다.
