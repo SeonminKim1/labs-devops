@@ -1,0 +1,29 @@
+# 노드마다 Pod를 하나씩 띄운다 (로그 수집기, 모니터링 에이전트 등)
+# [추가] 원본은 개념 설명만 있어 YAML로 작성
+apiVersion: apps/v1
+kind: DaemonSet  # replicas가 없다. 노드 수만큼 생긴다
+metadata:
+  name: log-agent
+spec:
+  selector:
+    matchLabels: {app: log-agent}
+  template:
+    metadata:
+      labels: {app: log-agent}
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          command: ['sh', '-c', 'while true; do echo "$NODE_NAME: $(ls /var/log/pods | wc -l) pods"; sleep 10; done']
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}  # Pod 자신의 정보를 환경 변수로
+          volumeMounts:
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
+      volumes:
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods  # 노드에 쌓이는 컨테이너 로그

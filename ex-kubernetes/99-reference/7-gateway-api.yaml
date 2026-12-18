@@ -1,0 +1,44 @@
+# Gateway API: Ingress의 후속. 역할별로 리소스가 나뉜다. CRD와 이를 지원하는 컨트롤러가 필요하다.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass  # 인프라 제공자: 어떤 컨트롤러를 쓸지
+metadata:
+  name: eg-gatewayclass
+spec:
+  controllerName: example.com/gateway-controller
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway  # 클러스터 관리자: 어떤 포트를 열지
+metadata:
+  name: prod-gateway
+  namespace: prod  # [추가] 아래 parentRefs와 일치해야 한다
+spec:
+  gatewayClassName: eg-gatewayclass
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute  # 개발자: 어떤 요청을 어디로 보낼지
+metadata:
+  name: web-app-route
+  namespace: default
+spec:
+  parentRefs:
+    - name: prod-gateway
+      namespace: prod
+      sectionName: http
+  hostnames: ["example.com"]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /pay}
+      backendRefs:  # 80:20으로 나눠 보낸다
+        - {name: pay-service-v1, port: 8080, weight: 80}
+        - {name: pay-service-v2, port: 8080, weight: 20}
+    - matches:
+        - path: {type: PathPrefix, value: /api}
+      backendRefs:
+        - {name: api-service, port: 80}

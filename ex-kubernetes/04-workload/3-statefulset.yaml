@@ -1,0 +1,42 @@
+# Pod마다 고정된 이름, 주소, 볼륨을 준다 (DB 등)
+# [추가] 원본은 개념 설명만 있어 YAML로 작성
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  clusterIP: None  # headless: 대표 IP 없이 Pod마다 주소가 생긴다 (db-0.db, db-1.db)
+  selector: {app: db}
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  serviceName: db  # 위 headless Service
+  replicas: 2
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: db
+          image: busybox:1.36
+          # 볼륨에 파일이 없을 때만 쓴다 → 재시작해도 처음 내용이 남아 있는지 확인용
+          command: ['sh', '-c', '[ -f /data/index.html ] || echo "$(hostname) $(date)" > /data/index.html; exec httpd -f -p 8080 -h /data']
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:  # Pod마다 PVC를 따로 만든다 (data-db-0, data-db-1)
+    - metadata:
+        name: data
+      spec:  # [k3d] storageClassName을 생략해 기본값 local-path 사용
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi

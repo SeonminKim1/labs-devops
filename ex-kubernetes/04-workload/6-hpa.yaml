@@ -1,0 +1,39 @@
+# CPU 사용률에 따라 Pod 수를 조절한다
+# [추가] 원본은 아래 명령만 있어, 대상 Deployment와 HPA를 YAML로 작성
+# [원본] kubectl autoscale deployment nginx-deployment --min=2 --max=3 --cpu-percent=80
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  selector:
+    matchLabels: {app: hpa-demo}
+  template:
+    metadata:
+      labels: {app: hpa-demo}
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          resources:
+            requests: {cpu: 50m}  # 사용률(%)의 기준. 없으면 HPA가 계산하지 못한다
+            limits: {cpu: 200m}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nginx-deployment
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nginx-deployment
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80

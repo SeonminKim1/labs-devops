@@ -1,0 +1,11 @@
+# 비교용: 원본 PVC처럼 storageClassName을 생략하면 어떤 값이 들어가는지 본다
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-default-class
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

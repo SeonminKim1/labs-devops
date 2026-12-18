@@ -1,0 +1,12 @@
+# 특수 patch: 목록에서 컨테이너 하나를 삭제
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # [원본] name: api-deployment
+  name: my-app
+spec:
+  template:
+    spec:
+      containers:
+        - $patch: delete  # 지시어에만 $를 붙인다
+          name: memcached

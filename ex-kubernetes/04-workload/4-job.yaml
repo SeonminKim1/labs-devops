@@ -1,0 +1,18 @@
+# 한 번 실행하고 끝나는 작업
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration-job
+spec:
+  backoffLimit: 4  # 실패 시 최대 재시도 횟수
+  # ttlSecondsAfterFinished: 60  # 끝난 뒤 60초가 지나면 Job을 자동 삭제
+  template:
+    metadata:
+      name: db-migration
+    spec:
+      restartPolicy: Never  # Job은 Never 또는 OnFailure만 가능
+      containers:
+        - name: migration
+          # [원본] image: mysql:8.0   → echo만 실행하므로 가벼운 이미지로 교체
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'DB Migration Started' && sleep 5 && echo 'DB Migration Done'"]

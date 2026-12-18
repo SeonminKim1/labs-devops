@@ -1,0 +1,60 @@
+# name=internal Pod에 대한 방화벽: 아래에 적은 통신만 허용한다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: internal-policy
+spec:
+  podSelector:  # 정책이 적용될 Pod
+    matchLabels:
+      name: internal
+  # [원본] policyTypes 앞에 탭 문자가 있어 YAML 파싱 오류 → 공백으로 수정
+  policyTypes:
+    - Ingress  # 들어오는 트래픽
+    - Egress   # 나가는 트래픽
+
+  ingress:
+    - from:  # 목록의 항목끼리는 OR
+        - podSelector:  # (A) 같은 네임스페이스의 name=backend Pod
+            matchLabels:
+              name: backend
+        - namespaceSelector:  # (B) env=prod 네임스페이스의 모든 Pod
+            matchLabels:
+              env: prod
+        - ipBlock:  # (C) IP 대역
+            cidr: 10.0.0.0/16
+            except:
+              - 10.0.1.0/24
+      ports:
+        - protocol: TCP
+          port: 8080
+
+  egress:
+    - to:  # [A] payroll
+        - podSelector:
+            matchLabels:
+              name: payroll
+      ports:
+        - port: 8080
+          protocol: TCP
+    - to:  # [B] mysql (실습용 Pod는 없음)
+        - podSelector:
+            matchLabels:
+              name: mysql
+      ports:
+        - port: 3306
+          protocol: TCP
+    - to:  # [C] 외부 IP 대역
+        - ipBlock:
+            cidr: 192.168.10.0/24
+      ports:
+        - protocol: TCP
+          port: 443
+    - ports:  # [D] DNS. 빠뜨리면 이름으로 접속하는 것이 모두 실패한다
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+
+# OR과 AND는 하이픈(-) 하나 차이
+#   OR:  - namespaceSelector: ...     AND:  - namespaceSelector: ...
+#        - podSelector: ...                   podSelector: ...

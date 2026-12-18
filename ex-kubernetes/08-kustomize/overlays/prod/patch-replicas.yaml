@@ -1,0 +1,7 @@
+# 일반 patch: 바꿀 값만 적으면 base에 덮어쓴다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app  # 대상
+spec:
+  replicas: 5

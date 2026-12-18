@@ -1,0 +1,22 @@
+# Pod 안의 컨테이너끼리 파일 공유. Pod가 지워지면 데이터도 사라진다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: log-share-pod
+spec:
+  volumes:
+    - name: shared-logs
+      emptyDir: {}
+  containers:
+    - name: main-writer
+      image: busybox:1.36  # [추가] 원본에는 image가 없어 생성이 거부된다 (아래 컨테이너도 동일)
+      command: ['sh', '-c', 'while true; do date >> /mnt/logs/app.log; sleep 2; done']  # [추가]
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /mnt/logs
+    - name: sidecar-processor
+      image: busybox:1.36  # [추가]
+      command: ['sh', '-c', 'tail -F /mnt/logs/app.log']  # [추가]
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /mnt/logs

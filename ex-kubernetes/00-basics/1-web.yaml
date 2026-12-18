@@ -1,0 +1,17 @@
+# README의 --dry-run 명령으로 뽑은 YAML을 다듬은 것
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: {app: web}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}  # 이 label을 가진 Pod를 관리한다
+  template:  # 만들 Pod의 모양
+    metadata:
+      labels: {app: web}  # 위 selector와 같아야 한다
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.25

@@ -1,0 +1,33 @@
+# 주소(host, path)에 따라 요청을 다른 Service로 보낸다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: example-ingress
+  # [원본] annotations:   → nginx 컨트롤러 전용이라 Traefik은 무시한다
+  # [원본]   nginx.ingress.kubernetes.io/rewrite-target: /
+  # [원본]   nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  # [원본] ingressClassName: nginx   → 이 이름의 컨트롤러가 없으면 아무도 처리하지 않는다
+  ingressClassName: traefik  # [k3d] k3s 기본 컨트롤러
+  # [원본] tls:   → 인증서 Secret이 필요해 HTTP로만 확인
+  # [원본] - hosts:
+  # [원본]   - example.com
+  # [원본]   secretName: example-tls-secret
+  rules:
+    - host: example.com
+      http:
+        paths:
+          - path: /web
+            pathType: Prefix  # /web, /web/... 모두 해당 (Exact는 정확히 같은 경로만)
+            backend:
+              service:
+                name: web-service
+                port:
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api-service
+                port:
+                  number: 8080

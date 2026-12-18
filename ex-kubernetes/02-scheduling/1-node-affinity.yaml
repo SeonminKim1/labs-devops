@@ -1,0 +1,41 @@
+# 노드 label 조건에 맞는 노드에만 배치한다
+# [추가] 원본은 spec.affinity만 있어 Pod 전체로 완성
+apiVersion: v1
+kind: Pod
+metadata:
+  name: node-affinity-demo
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:  # 필수 조건
+        nodeSelectorTerms:
+          - matchExpressions:  # 한 묶음 안의 조건은 모두 만족해야 한다 (AND)
+              - key: disktype
+                operator: In  # 값 중 하나와 일치
+                values: ["ssd", "nvme"]
+              - key: gpu
+                operator: Exists  # key가 있기만 하면 됨
+              - key: environment
+                operator: NotIn  # 이 값이 아닌 노드 (key가 없어도 통과)
+                values: ["testing", "stage"]
+              - key: status/unstable
+                operator: DoesNotExist  # key가 없어야 함
+              - key: cpu-cores
+                operator: Gt  # 정수 비교: 8보다 큼
+                values: ["8"]
+      preferredDuringSchedulingIgnoredDuringExecution:  # 선호 조건. 안 맞아도 배치는 된다
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: zone
+                operator: In
+                values: ["ap-northeast-2a"]
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: zone
+                operator: In
+                values: ["ap-northeast-2b"]
+  containers:
+    - name: web
+      image: nginx

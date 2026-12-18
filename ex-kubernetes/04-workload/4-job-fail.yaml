@@ -1,0 +1,14 @@
+# [추가] 실패 예제: 재시도를 다 쓰면 Job이 Failed가 된다
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-fail
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: fail
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'something went wrong'; exit 1"]

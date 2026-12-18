@@ -1,0 +1,21 @@
+# prod: base의 일부만 patch로 바꾼다
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # [원본] - ../base   → 폴더 구조에 맞춰 수정
+  - ../../base
+namespace: ex-k8s  # [추가]
+
+patches:
+  - path: patch-replicas.yaml
+  - path: patch-remove-container.yaml
+  - target:  # JSON patch: 경로를 지정해 값 하나만 바꾼다
+      kind: Deployment
+      # [원본] name: mongo-deployment
+      name: my-app
+    patch: |-
+      - op: remove
+        path: /spec/template/metadata/labels/org
+
+transformers:
+  - prefix-transformer.yaml
