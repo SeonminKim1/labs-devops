@@ -1,0 +1,44 @@
+# v2를 추가하고 v1은 deprecated(사용 중단 예정)로 표시한다
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: books.labs.example.com
+spec:
+  group: labs.example.com
+  scope: Namespaced
+  names:
+    plural: books
+    singular: book
+    kind: Book
+  versions:
+    - name: v1
+      served: true      # 기존 사용자를 위해 계속 요청을 받는다
+      storage: false
+      deprecated: true  # v1으로 요청하면 경고가 나온다
+      deprecationWarning: "labs.example.com/v1 Book is deprecated; use v2"
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [title]
+              properties:
+                title: {type: string}
+    - name: v2
+      served: true
+      storage: true  # 새로 저장할 때 쓰는 버전. 하나만 true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [title]
+              properties:
+                title: {type: string}
+                publisher: {type: string}  # v2에서 추가한 필드
+  conversion:
+    strategy: None  # 버전을 바꿔 읽을 때 apiVersion만 바꾼다 (필드 변환은 Webhook 필요)

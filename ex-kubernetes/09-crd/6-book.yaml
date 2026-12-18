@@ -1,0 +1,8 @@
+# v2로 만든 Book
+apiVersion: labs.example.com/v2
+kind: Book
+metadata:
+  name: book-6
+spec:
+  title: hello
+  publisher: labs

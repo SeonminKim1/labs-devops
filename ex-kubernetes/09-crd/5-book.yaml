@@ -1,0 +1,9 @@
+# 3권 중 1권을 빌려준 Book
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-5
+spec:
+  title: hello
+  copies: 3
+  borrowed: 1

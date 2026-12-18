@@ -1,0 +1,13 @@
+# 중첩 객체, 배열, 맵을 채운 Book
+apiVersion: labs.example.com/v1
+kind: Book
+metadata:
+  name: book-4
+spec:
+  title: hello
+  author:
+    name: kim
+  tags: [k8s, crd]
+  prices:
+    krw: 20000
+    usd: 15
