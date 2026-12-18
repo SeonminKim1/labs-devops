@@ -1,0 +1,63 @@
+# 정적 볼륨: 관리자가 PV를 만들고, PVC가 조건에 맞는 PV를 찾아 연결된다
+# [원본] 리소스 사이에 ---가 없어 한 문서로 읽힌다 → 구분선 추가
+apiVersion: v1
+kind: PersistentVolume  # 네임스페이스에 속하지 않는다
+metadata:
+  name: manual-pv
+spec:
+  storageClassName: manual  # [추가][k3d] 아래 PVC와 짝을 맞추는 이름
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce  # 한 노드에서만 읽기/쓰기
+  persistentVolumeReclaimPolicy: Retain  # PVC를 지워도 PV와 데이터 유지
+  hostPath:
+    path: /mnt/data
+---
+# [원본] nfs-pv   → NFS 서버와 AWS 디스크가 필요해 k3d에서 확인할 수 없다.
+#                   또한 볼륨 종류는 PV당 하나만 쓸 수 있어 nfs와 csi를 함께 적으면 거부된다.
+# apiVersion: v1
+# kind: PersistentVolume
+# metadata:
+#   name: nfs-pv
+# spec:
+#   capacity:
+#     storage: 10Gi
+#   accessModes:
+#     - ReadWriteMany # RWX: 여러 노드에서 동시에 읽기/쓰기 가능
+#   persistentVolumeReclaimPolicy: Retain
+#   nfs:
+#     server: 192.168.1.50
+#     path: /exports/share
+#   csi:
+#     driver: ://aws.com            # 올바른 값은 ebs.csi.aws.com
+#     volumeHandle: vol-0abcd1234efgh5678
+# ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: my-pvc
+spec:
+  # [추가][k3d] 원본처럼 생략하면 기본 StorageClass(local-path)가 들어가 manual-pv에 연결되지 않는다
+  storageClassName: manual
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi  # PV 용량(10Gi) 이내
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pv-pod
+spec:
+  volumes:
+    - name: app-volume
+      persistentVolumeClaim:
+        claimName: my-pvc
+  containers:
+    - name: web-app
+      image: nginx
+      volumeMounts:
+        - name: app-volume
+          mountPath: /usr/share/nginx/html

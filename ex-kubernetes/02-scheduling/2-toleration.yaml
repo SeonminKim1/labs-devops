@@ -1,0 +1,23 @@
+# [추가] 원본은 taint 명령만 있어, 효과를 비교할 Pod 2개를 만든다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-toleration
+spec:
+  tolerations:  # taint spray=mortein:NoSchedule이 걸린 노드에도 배치될 수 있다
+    - key: spray
+      operator: Equal
+      value: mortein
+      effect: NoSchedule
+  containers:
+    - name: web
+      image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: without-toleration
+spec:
+  containers:
+    - name: web
+      image: nginx

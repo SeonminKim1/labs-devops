@@ -1,0 +1,20 @@
+# 노드의 디렉터리를 직접 마운트. Pod를 지워도 노드에 남는다
+# [k3d] 여기서 "노드"는 Mac이 아니라 k3d 노드 컨테이너다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-pod
+spec:
+  volumes:
+    - name: node-storage
+      hostPath:
+        path: /data/node-log
+        type: DirectoryOrCreate  # 없으면 생성
+  containers:
+    # [원본] ...   → 생략돼 있던 컨테이너 정의를 채움
+    - name: writer
+      image: busybox:1.36
+      command: ['sh', '-c', 'echo "hello from pod" > /var/log/app/hello.txt; exec sleep 3600']
+      volumeMounts:
+        - name: node-storage
+          mountPath: /var/log/app

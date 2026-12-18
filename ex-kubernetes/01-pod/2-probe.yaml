@@ -1,0 +1,52 @@
+# 검사 방식 3가지: httpGet, tcpSocket, exec
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe-all-cases-demo
+spec:
+  containers:
+    # 1. httpGet - 웹 서버
+    - name: web-app
+      image: nginx
+      startupProbe:  # 구동 대기. 성공할 때까지 아래 두 검사를 막는다
+        httpGet:
+          # [원본] path: /healthz   → 기본 nginx에 없는 경로라 404로 계속 재시작된다 (2-probe-fail.yaml)
+          path: /
+          port: 80
+        failureThreshold: 30  # 30번 x 5초 = 최대 150초 대기
+        periodSeconds: 5
+      livenessProbe:  # 실패하면 컨테이너 재시작
+        httpGet:
+          # [원본] path: /healthz
+          path: /
+          port: 80
+        periodSeconds: 10
+      readinessProbe:  # 실패하면 Service 트래픽에서 제외 (재시작은 안 함)
+        httpGet:
+          # [원본] path: /readiness
+          path: /
+          port: 80
+        periodSeconds: 5
+
+    # 2. tcpSocket - HTTP가 없는 DB, 캐시 등
+    - name: db-app
+      image: redis
+      livenessProbe:
+        tcpSocket:
+          port: 6379
+      readinessProbe:
+        tcpSocket:
+          port: 6379
+
+    # 3. exec - 명령의 종료 코드가 0이면 성공
+    - name: batch-app
+      image: busybox
+      # [추가] 원본에는 command가 없어 바로 종료되고, /tmp/ready도 만들어지지 않는다
+      command: ['sh', '-c', 'sleep 5; touch /tmp/ready; exec sleep 3600']
+      startupProbe:
+        exec:
+          command: [cat, /tmp/ready]
+      livenessProbe:
+        exec:
+          # [원본] command: [pgrep, my-process]   → 그런 프로세스가 없어 재시작된다
+          command: [pgrep, sleep]

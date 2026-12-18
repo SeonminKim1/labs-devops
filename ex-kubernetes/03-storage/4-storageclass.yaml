@@ -1,0 +1,41 @@
+# 동적 볼륨: PVC를 만들면 StorageClass가 PV를 자동으로 만든다
+apiVersion: storage.k8s.io/v1
+kind: StorageClass  # 네임스페이스에 속하지 않는다
+metadata:
+  # [원본] name: cloud-ssd-storage
+  name: local-storage-demo
+# [원본] provisioner: kubernetes.io/aws-ebs   → AWS 전용. k3d에서는 PVC가 계속 Pending
+# [원본] parameters:
+# [원본]   type: gp2
+provisioner: rancher.io/local-path  # [k3d] k3s에 기본 설치된 provisioner
+volumeBindingMode: WaitForFirstConsumer  # [추가] PVC를 쓰는 Pod가 생길 때 PV를 만든다 (local-path에 필요)
+reclaimPolicy: Retain  # PVC를 지워도 PV 유지 (Delete면 함께 삭제)
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sc-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # [원본] storageClassName: "cloud-ssd-storage"
+  storageClassName: local-storage-demo
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sc-pod
+spec:
+  volumes:
+    - name: sc-app-volume
+      persistentVolumeClaim:
+        claimName: sc-pvc
+  containers:
+    - name: web-app
+      image: nginx
+      volumeMounts:
+        - name: sc-app-volume
+          mountPath: /var/log/nginx

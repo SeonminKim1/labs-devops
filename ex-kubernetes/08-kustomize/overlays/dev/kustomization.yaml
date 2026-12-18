@@ -1,0 +1,17 @@
+# dev: base 전체에 이름, label, annotation을 한꺼번에 붙인다
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+# [원본] namespace: staging
+namespace: ex-k8s
+namePrefix: dev-
+# [원본] commonLabels:   → deprecated. labels로 대체
+# [원본]   env: staging
+labels:
+  - pairs:
+      env: dev
+commonAnnotations:
+  # [원본] owner: bob@example.com
+  owner: bob

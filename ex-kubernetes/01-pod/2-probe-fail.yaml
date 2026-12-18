@@ -1,0 +1,15 @@
+# 실패 예제: 원본의 /healthz를 그대로 쓰면 404 → liveness 실패 → 계속 재시작
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe-fail
+spec:
+  containers:
+    - name: web-app
+      image: nginx
+      livenessProbe:
+        httpGet:
+          path: /healthz
+          port: 80
+        periodSeconds: 2     # [추가] 빨리 확인하려고 짧게
+        failureThreshold: 2  # [추가]

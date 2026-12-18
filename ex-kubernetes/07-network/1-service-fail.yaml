@@ -1,0 +1,10 @@
+# [추가] 실패 예제: selector와 맞는 Pod가 없으면 Service는 생기지만 연결되지 않는다
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-fail
+spec:
+  selector: {app: helo}  # 오타
+  ports:
+    - port: 80
+      targetPort: 5678

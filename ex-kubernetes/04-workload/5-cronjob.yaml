@@ -1,0 +1,20 @@
+# 정해진 시각마다 Job을 만든다
+# [원본] job과 한 블록에 ---없이 있어 파일을 분리
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-db-backup
+spec:
+  schedule: "0 2 * * *"  # 분 시 일 월 요일 (매일 02:00, 따로 지정하지 않으면 보통 UTC)
+  concurrencyPolicy: Forbid  # 이전 작업이 안 끝났으면: Allow(함께 실행) / Forbid(건너뜀) / Replace(교체)
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: busybox
+              command: ["sh", "-c", "echo 'Backup Database...' && sleep 10"]

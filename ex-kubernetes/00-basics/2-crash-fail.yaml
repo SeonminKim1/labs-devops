@@ -1,0 +1,10 @@
+# 실패 예제: 시작하자마자 죽는 Pod. 로그에서 원인을 찾아본다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ['sh', '-c', 'echo "ERROR: DB_HOST is not set"; exit 1']

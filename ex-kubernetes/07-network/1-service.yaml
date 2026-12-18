@@ -1,0 +1,41 @@
+# 바뀌는 Pod IP 대신 고정된 이름과 주소로 접속하게 한다
+# [추가] 원본은 expose 명령과 설명만 있어 YAML로 작성
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: hello}
+  template:
+    metadata:
+      labels: {app: hello}
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=hello"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello
+spec:
+  type: ClusterIP  # 기본값. 클러스터 안에서만 접속
+  selector: {app: hello}  # 이 label을 가진 Pod로 나눠 보낸다
+  ports:
+    - port: 80          # Service가 받는 포트
+      targetPort: 5678  # Pod가 듣는 포트
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-nodeport
+spec:
+  type: NodePort  # 모든 노드의 같은 포트로 외부에 공개
+  selector: {app: hello}
+  ports:
+    - port: 80
+      targetPort: 5678
+      nodePort: 30080  # 30000~32767. 생략하면 자동 배정

@@ -1,0 +1,150 @@
+# 읽기용 참고 자료. kubectl apply로 적용하지 않는다
+# kubeadm 클러스터의 마스터 노드 /etc/kubernetes/manifests/kube-apiserver.yaml (v1.35.0)에 설명을 단 것
+# k3s(k3d)에는 이 파일이 없다. API 서버가 k3s 프로세스 안에서 함께 실행된다
+apiVersion: v1 # Kubernetes 기본 Pod 리소스 버전
+kind: Pod # 리소스 유형
+
+### 1. 메타데이터 (Metadata) ###
+metadata:
+  annotations:
+    kubeadm.kubernetes.io/kube-apiserver.advertise-address.endpoint: <마스터 IP>:6443 # kubeadm이 관리하는 API 서버 광고 엔드포인트
+  labels:
+    component: kube-apiserver # 컴포넌트 역할 이름
+    tier: control-plane # 컨트롤 플레인 계층 표시
+  name: kube-apiserver # 파드 이름
+  namespace: kube-system # 시스템 관리 파드 네임스페이스
+spec:
+  containers:
+  - command:
+    - kube-apiserver # 실행 바이너리
+    ### 2. 컨테이너 실행 명령 및 인자 (Command Arguments) ###
+    # [기본 네트워크 및 권한 설정]
+    - --advertise-address=<마스터 IP> # 다른 구성 요소들이 API 서버에 접근할 IP 주소
+    - --allow-privileged=true # 특권(privileged) 컨테이너 실행 허용 여부
+    - --authorization-mode=Node,RBAC # 접근 권한 검증 방식 (노드 인증 및 RBAC)
+    - --secure-port=6443 # API 서버가 보안(HTTPS) 요청을 수신하는 포트
+    - --enable-admission-plugins=NodeRestriction # 노드가 자신에게 할당된 리소스만 수정하도록 제한
+
+    # [기본 Kubernetes CA 및 API 서버 인증서]
+    - --client-ca-file=/etc/kubernetes/pki/ca.crt # (CA의 공개키) 클라이언트(kubectl 등) 검증용 메인 CA 인증서
+    - --tls-cert-file=/etc/kubernetes/pki/apiserver.crt # (공개키) API 서버 자체의 TLS 서버 인증서
+    - --tls-private-key-file=/etc/kubernetes/pki/apiserver.key # (개인키) API 서버의 TLS 개인키
+
+    # [etcd 연동 및 etcd CA]
+    - --etcd-servers=https://127.0.0.1:2379 # 데이터 저장소인 etcd 서버 엔드포인트
+    - --etcd-cafile=/etc/kubernetes/pki/etcd/ca.crt # (etcd CA의 공개키) etcd 통신 검증용 dedicated etcd CA 인증서
+    - --etcd-certfile=/etc/kubernetes/pki/apiserver-etcd-client.crt # (etcd에 대한 공개키) API 서버가 etcd 접근 시 사용하는 클라이언트 인증서
+    - --etcd-keyfile=/etc/kubernetes/pki/apiserver-etcd-client.key # (etcd에 대한 Client로서 개인키)  API 서버의 etcd 클라이언트 개인키
+
+    # [Kubelet 통신 설정]
+    - --kubelet-client-certificate=/etc/kubernetes/pki/apiserver-kubelet-client.crt # (kubelet에 대한 공개키) Kubelet 통신용 클라이언트 인증서
+    - --kubelet-client-key=/etc/kubernetes/pki/apiserver-kubelet-client.key # (kubelet에 대한 Client로서 개인키) Kubelet 통신용 개인키
+    - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname # Kubelet 접근 시 주소를 해석하는 우선순위
+
+    # [Front-Proxy CA (Aggregated API / Extension API용)]
+    - --requestheader-client-ca-file=/etc/kubernetes/pki/front-proxy-ca.crt # Extension API 프록시용 dedicated CA 인증서
+    - --proxy-client-cert-file=/etc/kubernetes/pki/front-proxy-client.crt # 프록시 통신용 클라이언트 인증서
+    - --proxy-client-key-file=/etc/kubernetes/pki/front-proxy-client.key # 프록시 통신용 개인키
+    - --requestheader-allowed-names=front-proxy-client # 프록시 인증 시 허용되는 CN(Common Name)
+    - --requestheader-extra-headers-prefix=X-Remote-Extra- # 프록시 요청 시 사용자 부가정보 전달 헤더 Prefix
+    - --requestheader-group-headers=X-Remote-Group # 프록시 요청 시 그룹 정보 전달 헤더
+    - --requestheader-username-headers=X-Remote-User # 프록시 요청 시 사용자 이름 전달 헤더
+
+    # [서비스 계정(ServiceAccount) 및 클러스터 네트워크]
+    - --enable-bootstrap-token-auth=true # 신규 노드 조인 시 부트스트랩 토큰 인증 활성화
+    - --service-account-issuer=https://kubernetes.default.svc.cluster.local # ServiceAccount 토큰의 발급자 URL
+    - --service-account-key-file=/etc/kubernetes/pki/sa.pub # ServiceAccount 토큰 검증용 공개키
+    - --service-account-signing-key-file=/etc/kubernetes/pki/sa.key # ServiceAccount 토큰 서명용 개인키
+    - --service-cluster-ip-range=172.20.0.0/16 # 클러스터 내 Service 리소스에 할당할 Cluster IP 대역
+
+    image: registry.k8s.io/kube-apiserver:v1.35.0 # 실행할 컨테이너 이미지
+    imagePullPolicy: IfNotPresent # 로컬에 이미지가 없을 때만 다운로드
+
+    ### 3. 상태 헬스체크 (Probes) ###
+    livenessProbe: # 컨테이너 동작 상태 점검 (실패 시 컨테이너 재시작)
+      failureThreshold: 8
+      httpGet:
+        host: <마스터 IP>
+        path: /livez
+        port: probe-port
+        scheme: HTTPS
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 15
+    name: kube-apiserver
+    ports:
+    - containerPort: 6443
+      name: probe-port
+      protocol: TCP
+    readinessProbe: # 트래픽 수신 준비 완료 여부 점검 (실패 시 트래픽 차단)
+      failureThreshold: 3
+      httpGet:
+        host: <마스터 IP>
+        path: /readyz
+        port: probe-port
+        scheme: HTTPS
+      periodSeconds: 1
+      timeoutSeconds: 15
+    resources:
+      requests:
+        cpu: 250m
+    startupProbe: # 초기 기동 완료 여부 점검 (완료 전까지 위 liveness/readiness 대기)
+      failureThreshold: 24
+      httpGet:
+        host: <마스터 IP>
+        path: /livez
+        port: probe-port
+        scheme: HTTPS
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 15
+
+    ### 5. 볼륨 마운트 (Volume Mounts & Volumes) - 마운트 선언부 ###
+    volumeMounts: # 아래 volumes에서 정의한 호스트 경로를 컨테이너 내부로 읽기 전용 마운트
+    - mountPath: /etc/ssl/certs
+      name: ca-certs
+      readOnly: true
+    - mountPath: /etc/ca-certificates
+      name: etc-ca-certificates
+      readOnly: true
+    - mountPath: /etc/kubernetes/pki
+      name: k8s-certs
+      readOnly: true
+    - mountPath: /usr/local/share/ca-certificates
+      name: usr-local-share-ca-certificates
+      readOnly: true
+    - mountPath: /usr/share/ca-certificates
+      name: usr-share-ca-certificates
+      readOnly: true
+
+  ### 4. 네트워크 및 보안 실행 환경 (Pod Level Specs) ###
+  hostNetwork: true # 호스트(노드)의 네트워크 네임스페이스를 직접 사용
+  priority: 2000001000 # 시스템 최우선순위로 설정하여 노드 자원 부족 시에도 축출되지 않도록 함
+  priorityClassName: system-node-critical # 우선순위 클래스 지정
+  securityContext: # 컨테이너 기본 보안 프로필 적용
+    seccompProfile:
+      type: RuntimeDefault
+
+  ### 5. 볼륨 마운트 (Volume Mounts & Volumes) - 호스트 디렉터리 정의부 ###
+  volumes: # 컨테이너에 제공할 호스트 시스템의 실제 경로 정의
+  - hostPath:
+      path: /etc/ssl/certs
+      type: DirectoryOrCreate
+    name: ca-certs
+  - hostPath:
+      path: /etc/ca-certificates
+      type: DirectoryOrCreate
+    name: etc-ca-certificates
+  - hostPath:
+      path: /etc/kubernetes/pki
+      type: DirectoryOrCreate
+    name: k8s-certs
+  - hostPath:
+      path: /usr/local/share/ca-certificates
+      type: DirectoryOrCreate
+    name: usr-local-share-ca-certificates
+  - hostPath:
+      path: /usr/share/ca-certificates
+      type: DirectoryOrCreate
+    name: usr-share-ca-certificates
+status: {}

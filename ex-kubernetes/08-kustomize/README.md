@@ -1,0 +1,21 @@
+# 08-kustomize
+
+공통 YAML(`base`)은 그대로 두고 환경마다 다른 부분만 `overlays`에 적는다.
+
+```
+base/                 공통 Deployment (web + memcached, replicas 1)
+overlays/dev/         이름 앞에 dev-, label과 annotation 추가
+overlays/prod/        replicas 5, memcached 제거, org label 제거, 이름 앞에 prod-
+```
+
+```bash
+kubectl kustomize 08-kustomize/overlays/prod    # 적용하지 않고 결과만 출력
+kubectl diff -k 08-kustomize/overlays/prod      # 클러스터의 현재 상태와 비교
+
+kubectl apply -k 08-kustomize/overlays/dev
+kubectl apply -k 08-kustomize/overlays/prod
+kubectl -n ex-k8s get deploy dev-my-app prod-my-app
+
+kubectl delete -k 08-kustomize/overlays/dev
+kubectl delete -k 08-kustomize/overlays/prod
+```
