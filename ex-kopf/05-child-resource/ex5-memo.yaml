@@ -1,0 +1,7 @@
+# ex5: 생성하면 같은 내용의 ConfigMap(ex5-memo-cm)이 따라 생긴다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex5-memo
+spec:
+  text: hello

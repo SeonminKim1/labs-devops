@@ -1,0 +1,10 @@
+# ex6: tier=important label이 있어 labels 필터 handler도 호출된다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex6-memo
+  labels:
+    tier: important
+spec:
+  text: hello
+  count: 1

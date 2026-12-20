@@ -1,0 +1,7 @@
+# ex3: 삭제할 때 finalizer 동작을 본다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex3-memo
+spec:
+  text: x
