@@ -1,0 +1,8 @@
+# ex4: count가 음수라 PermanentError로 바로 포기한다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex4-bad
+spec:
+  text: x
+  count: -1

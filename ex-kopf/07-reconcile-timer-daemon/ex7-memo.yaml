@@ -1,0 +1,7 @@
+# ex7: timer가 ConfigMap(ex7-memo-cm)을 이 spec에 계속 맞춘다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex7-memo
+spec:
+  text: hello

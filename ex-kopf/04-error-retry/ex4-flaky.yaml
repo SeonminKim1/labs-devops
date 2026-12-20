@@ -1,0 +1,9 @@
+# ex4: TemporaryError로 두 번 실패한 뒤 성공한다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex4-flaky
+spec:
+  text: flaky
+  count: 1
+

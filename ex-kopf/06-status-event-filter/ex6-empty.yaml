@@ -1,0 +1,7 @@
+# ex6: text가 비어 있어 Warning Event가 남는다 (label이 없어 important handler는 안 불림)
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex6-empty
+spec:
+  text: ""

@@ -1,0 +1,31 @@
+# 모든 예제가 쓰는 학습용 CRD(Custom Resource Definition, 사용자 정의 리소스 타입). key 설명: README.md
+# 등록: kubectl apply -f manifests/crd.yaml / 확인: kubectl get crd memos.labs.example.com
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: memos.labs.example.com  # 반드시 <plural>.<group>
+spec:
+  group: labs.example.com
+  scope: Namespaced  # 네임스페이스에 속함 (↔ Cluster)
+  names:
+    plural: memos
+    singular: memo
+    kind: Memo
+    shortNames: [mm]  # kubectl get mm
+  versions:
+    - name: v1
+      served: true   # 이 버전으로 API 요청을 받음
+      storage: true  # 이 버전으로 저장 (하나만 true)
+      schema:  # 허용할 필드와 타입
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                text: {type: string}
+                count: {type: integer}
+            status:
+              type: object
+              # 주의: 이게 없으면 kopf가 status에 쓴 값을 API 서버가 버린다(pruning)
+              x-kubernetes-preserve-unknown-fields: true

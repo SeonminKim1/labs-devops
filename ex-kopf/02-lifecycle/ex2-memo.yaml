@@ -1,0 +1,8 @@
+# ex2: 이 값을 바꿔 가며 update handler의 diff를 본다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex2-memo
+spec:
+  text: a
+  count: 1

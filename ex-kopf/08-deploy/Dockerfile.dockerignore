@@ -1,0 +1,4 @@
+# 08-deploy/Dockerfile 전용 ignore (BuildKit은 <Dockerfile 이름>.dockerignore를 먼저 찾는다)
+.venv
+.idea
+__pycache__

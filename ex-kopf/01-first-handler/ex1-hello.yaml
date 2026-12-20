@@ -1,0 +1,7 @@
+# ex1: 생성하면 greet handler가 호출된다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex1-hello
+spec:
+  text: hello

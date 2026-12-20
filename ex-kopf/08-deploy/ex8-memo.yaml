@@ -1,0 +1,7 @@
+# ex8: 클러스터 안에서 돌고 있는 operator가 처리한다
+apiVersion: labs.example.com/v1  # crd.yaml의 group/version
+kind: Memo
+metadata:
+  name: ex8-memo
+spec:
+  text: in-cluster
